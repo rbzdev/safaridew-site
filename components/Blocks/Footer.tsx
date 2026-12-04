@@ -33,7 +33,7 @@ const footerContent = {
     navLinks: [
       { name: "Team", href: "#team" },
       { name: "Projects", href: "#projects" },
-      { name: "Careers", href: "/career" },
+      { name: "Career", href: "/career" },
     ],
     contactTitle: "Find Us",
     email: "hello@safaridew.com",

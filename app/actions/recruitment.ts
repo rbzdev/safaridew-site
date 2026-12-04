@@ -116,17 +116,17 @@ export async function submitRecruitmentApplication(
   const fromEmail =
     process.env.RESEND_FROM_EMAIL || "Safaridew Recruitment <onboarding@resend.dev>";
   const notificationTo =
-    process.env.CAREERS_TO_EMAIL || process.env.CONTACT_TO_EMAIL || "careers@safaridew.com";
+    process.env.CAREERS_TO_EMAIL || process.env.CONTACT_TO_EMAIL || "hr@safaridew.com";
 
   // Préparation de la pièce jointe (CV) si fourni
   const attachments =
     cvFile && cvFile.base64
       ? [
-          {
-            filename: cvFile.name,
-            content: Buffer.from(cvFile.base64, "base64"),
-          },
-        ]
+        {
+          filename: cvFile.name,
+          content: Buffer.from(cvFile.base64, "base64"),
+        },
+      ]
       : undefined;
 
   // 1. Accusé de réception pour le candidat

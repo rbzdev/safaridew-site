@@ -5,27 +5,28 @@
     "titleEn": "Commercial Director (Head of Sales)",
     "department": "Commercial",
     "departmentEn": "Sales & Partnerships",
-    "contract": "Plein temps • CDI",
-    "contractEn": "Full-time • Permanent",
+    "contract": "Hybride • CDI",
+    "contractEn": "Hybrid • Permanent",
     "location": "Lubumbashi, RDC",
     "openings": 2,
     "deadline": "15 Janvier 2027",
     "deadlineEn": "January 15, 2027",
-    "description": "Pilotage de la stratégie commerciale de Safaridew, développement du portefeuille clients B2B et expansion des partenariats pour nos solutions logicielles et nos produits de mobilité (notamment Vira).",
-    "descriptionEn": "Lead Safaridew's commercial strategy, drive enterprise B2B sales, and expand strategic partnerships for our software solutions and flagship products (such as Vira).",
+    "description": "Le commercial est chargé de piloter la stratégie commerciale de Safaridew, développement du portefeuille clients B2B et expansion des partenariats. Il est aussi garant de la satisfaction client et de la fidélisation. Il est rattaché au Directeur Général.",
+    "descriptionEn": "The commercial director is in charge of the commercial strategy of Safaridew, development of the B2B client portfolio and expansion of partnerships. He is also responsible for customer satisfaction and loyalty. He reports to the General Manager.",
+    "image": "https://i.pinimg.com/736x/a6/93/4c/a6934c64d7fa9814bd0be4d5c821f970.jpg",
     "points": [
-      "Définition et exécution de la stratégie de vente B2B auprès des grandes entreprises et opérateurs de transport",
-      "Négociation de contrats cadres et partenariats stratégiques pour le déploiement de Vira et de nos services digitaux",
+      "Définition et exécution de la stratégie de vente B2B auprès des grandes entreprises et opérateurs",
+      "Négociation de contrats cadres et partenariats stratégiques pour le déploiement de Vira et autres services",
       "Recrutement, formation continue, fixation des objectifs et encadrement direct de l'équipe commerciale terrain"
     ],
     "pointsEn": [
-      "Define and execute enterprise B2B commercial strategy with major corporations and transit operators",
-      "Negotiate master agreements and strategic partnerships for Vira rollout and digital services",
-      "Hire, mentor, set sales targets and lead the regional commercial team"
+      "Define and execute enterprise B2B commercial strategy with major corporations and operators",
+      "Negotiate master agreements and strategic partnerships for Vira rollout and other services",
+      "Recruit, train, set targets and lead the sales team"
     ],
     "requirements": [
-      "Bac+4/Bac+5 en Commerce, Gestion, Marketing ou équivalent",
-      "Minimum 4 à 5 ans d'expérience réussie en vente B2B ou direction commerciale",
+      "Bac+3/Bac+5 en Commerce, Gestion, Marketing ou équivalent",
+      "Minimum 4 ans d'expérience réussie en vente B2B et négociations de grands marchés.",
       "Excellente maîtrise du réseau d'affaires en RDC (particulièrement dans le Grand Katanga)",
       "Capacité prouvée à structurer un pipeline de ventes et à closer des deals stratégiques",
       "Leadership affirmé, sens aigu de la négociation et communication exemplaire"
@@ -47,11 +48,12 @@
     "contract": "Plein temps • Hybride",
     "contractEn": "Full-time • Hybrid",
     "location": "Lubumbashi, RDC",
-    "openings": 1,
+    "openings": 6,
     "deadline": "20 Janvier 2027",
     "deadlineEn": "January 20, 2027",
     "description": "Élaboration et déploiement de campagnes marketing percutantes, acquisition d'utilisateurs sur nos plateformes web et mobiles, gestion des réseaux sociaux et valorisation de l'image de marque de Safaridew.",
     "descriptionEn": "Design and execute creative marketing campaigns, drive user acquisition across web and mobile platforms, manage communities, and amplify Safaridew's brand awareness.",
+    "image": "https://i.pinimg.com/1200x/70/60/d8/7060d80bb20205640417494f8d641462.jpg",
     "points": [
       "Pilotage des campagnes d'acquisition payante (Google Ads, Meta, TikTok Ads) et optimisation du ROI",
       "Création de contenu engageant, storytelling de marque et community management sur nos réseaux",
@@ -91,6 +93,7 @@
     "deadlineEn": "January 10, 2027",
     "description": "Conception d'interfaces web et mobiles élégantes, intuitives et mémorables. Vous travaillerez sur les design systems, l'ergonomie utilisateur et les prototypes interactifs de l'ensemble de nos produits.",
     "descriptionEn": "Craft intuitive, elegant, and memorable mobile and web interfaces. You will develop design systems, conduct user research, and build interactive prototypes across all our products.",
+    "image": "https://i.pinimg.com/1200x/e7/74/da/e774dac2139e51545a979e55384d2032.jpg",
     "points": [
       "Conception UI/UX complète d'applications mobiles (iOS/Android) et d'interfaces web complexes",
       "Structuration, enrichissement et maintenance de nos Design Systems modulaires sur Figma",

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import servicesData from "@/data/services.json";
+import { careers } from "@/data/careers";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://safaridew.com";
@@ -65,5 +66,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  return [...routes, ...serviceRoutes];
+  // Specific career offer pages
+  const careerRoutes: MetadataRoute.Sitemap = careers.map((job) => ({
+    url: `${baseUrl}/career/${job.id}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.75,
+  }));
+
+  return [...routes, ...serviceRoutes, ...careerRoutes];
 }

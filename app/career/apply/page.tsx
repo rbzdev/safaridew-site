@@ -13,17 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitRecruitmentApplication } from "@/app/actions/recruitment";
-import careerOffers from "@/data/careers.json";
-
-interface CareerOffer {
-  id: string;
-  title: string;
-  titleEn?: string;
-  department: string;
-  departmentEn?: string;
-  deadline?: string;
-  deadlineEn?: string;
-}
+import { careers, getCareerById } from "@/data/careers";
 
 interface UploadedCv {
   name: string;
@@ -35,7 +25,7 @@ interface UploadedCv {
 function ApplyFormContent() {
   const { locale } = useLanguage();
   const searchParams = useSearchParams();
-  const jobs: CareerOffer[] = careerOffers as CareerOffer[];
+  const jobs = careers;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isFr = locale === "fr";
@@ -163,8 +153,16 @@ function ApplyFormContent() {
       if (!formData.phone.trim() || formData.phone.trim().length < 6) {
         setErrorMessage(
           isFr
-            ? "Veuillez préciser votre numéro de Téléphone ou WhatsApp."
+            ? "Veuillez renseigner votre numéro de Téléphone ou WhatsApp."
             : "Please provide your Phone or WhatsApp number."
+        );
+        return false;
+      }
+      if (!formData.city.trim()) {
+        setErrorMessage(
+          isFr
+            ? "Veuillez renseigner votre addresse."
+            : "Please provide your address."
         );
         return false;
       }
@@ -236,31 +234,42 @@ function ApplyFormContent() {
     { number: "03", label: isFr ? "Motivation" : "Motivation" },
   ];
 
+  const backHref =
+    formData.jobId && formData.jobId !== "spontaneous" && getCareerById(formData.jobId)
+      ? `/career/${formData.jobId}`
+      : "/career";
+
   return (
     <div className="max-w-3xl mx-auto w-full">
       {/* En-tête / Retour */}
       <div className="mb-8">
         <Link
-          href="/career"
-          className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground hover:text-amber-500 transition-colors mb-4"
+          href={backHref}
+          className="inline-flex  mb-4"
         >
-          <Icon icon="lucide:arrow-left" className="size-3.5" />
-          <span>{isFr ? "Retour aux offres carrières" : "Back to career opportunities"}</span>
+          <Button variant={"outline"}>
+            <Icon icon="bytesize:arrow-left" className="size-3.5" />
+            <span>
+              {backHref !== "/career"
+                ? isFr
+                  ? "Retour"
+                  : "Back"
+                : isFr
+                  ? "Retour aux offres carrières"
+                  : "Back to career opportunities"}
+            </span>
+          </Button>
         </Link>
-
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-500 mb-2">
-          <span>{isFr ? "Portail de Recrutement" : "Talent Recruitment Portal"}</span>
-        </div>
 
         <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-foreground">
           {isFr ? "Rejoindre l'équipe Safaridew" : "Join the Safaridew Team"}
         </h1>
 
-        <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
+        {/* <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
           {isFr
             ? "Postulez en 3 étapes simples. Vos informations et votre CV sont directement transmis à notre pôle RH à Lubumbashi."
             : "Apply in 3 simple steps. Your profile and CV will be reviewed directly by our hiring team in Lubumbashi."}
-        </p>
+        </p> */}
       </div>
 
       {/* Écran de Succès */}
@@ -281,7 +290,7 @@ function ApplyFormContent() {
           </p>
 
           {cvFile && (
-            <div className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 bg-muted/40 border border-border/60 text-xs font-mono text-muted-foreground">
+            <div className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 bg-muted/40 border border-border/60 text-xs  text-muted-foreground">
               <Icon icon="lucide:file-check" className="size-3.5 text-emerald-500" />
               <span>{isFr ? "CV joint :" : "Attached CV:"} {cvFile.name}</span>
             </div>
@@ -289,13 +298,13 @@ function ApplyFormContent() {
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/career">
-              <Button className="rounded-none font-mono text-xs gap-2">
+              <Button className="rounded-none  text-xs gap-2">
                 <Icon icon="lucide:briefcase" className="size-3.5" />
                 <span>{isFr ? "Voir les autres offres" : "Browse other roles"}</span>
               </Button>
             </Link>
             <Link href="/">
-              <Button variant="outline" className="rounded-none font-mono text-xs">
+              <Button variant="outline" className="rounded-none  text-xs">
                 <span>{isFr ? "Retour à l'accueil" : "Back to Home"}</span>
               </Button>
             </Link>
@@ -322,7 +331,7 @@ function ApplyFormContent() {
                         : "border-border/60 text-muted-foreground/60"
                       }`}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                    <div className="flex items-center gap-1.5 text-[11px] ">
                       <span>{s.number}</span>
                       {isPassed && (
                         <Icon icon="lucide:check" className="size-3 text-emerald-500" />
@@ -339,7 +348,7 @@ function ApplyFormContent() {
             <CardContent className="p-6 sm:p-8 space-y-6">
               {/* Message d'erreur */}
               {errorMessage && (
-                <div className="p-3.5 text-xs font-mono bg-destructive/10 border border-destructive/30 text-destructive flex items-center gap-2">
+                <div className="p-3.5 text-xs  bg-destructive/10 border border-destructive/30 text-destructive flex items-center gap-2">
                   <Icon icon="lucide:alert-circle" className="size-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -350,7 +359,7 @@ function ApplyFormContent() {
                 <div className="space-y-5 animate-in fade-in-50 duration-200">
                   <div className="space-y-1">
                     <h3 className="text-lg font-semibold text-foreground">
-                      {isFr ? "1. Vos coordonnées de contact" : "1. Your contact details"}
+                      {isFr ? "1. À propos de vous" : "1. About you"}
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       {isFr
@@ -361,7 +370,7 @@ function ApplyFormContent() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="fullName" className="text-xs font-mono">
+                      <Label htmlFor="fullName" className="text-xs ">
                         {isFr ? "Nom complet *" : "Full Name *"}
                       </Label>
                       <Input
@@ -369,14 +378,14 @@ function ApplyFormContent() {
                         name="fullName"
                         value={formData.fullName}
                         onChange={handleInputChange}
-                        placeholder={isFr ? "Ex: Christian Kalala" : "e.g. John Doe"}
-                        className="rounded-none bg-background/80"
+                        placeholder={isFr ? "John Doe" : "e.g. John Doe"}
+                        className=""
                         required
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="email" className="text-xs font-mono">
+                      <Label htmlFor="email" className="text-xs ">
                         {isFr ? "Adresse Email *" : "Email Address *"}
                       </Label>
                       <Input
@@ -385,14 +394,13 @@ function ApplyFormContent() {
                         type="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder="nom@exemple.com"
-                        className="rounded-none bg-background/80"
+                        placeholder="votrenom@email.com"
                         required
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-xs font-mono">
+                      <Label htmlFor="phone" className="text-xs ">
                         {isFr ? "Téléphone ou WhatsApp *" : "Phone or WhatsApp *"}
                       </Label>
                       <Input
@@ -401,13 +409,12 @@ function ApplyFormContent() {
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="+243 970 000 000"
-                        className="rounded-none bg-background/80"
                         required
                       />
                     </div>
 
                     <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="city" className="text-xs font-mono">
+                      <Label htmlFor="city" className="text-xs ">
                         {isFr ? "Ville et Pays de résidence" : "City and Country of residence"}
                       </Label>
                       <Input
@@ -417,6 +424,7 @@ function ApplyFormContent() {
                         onChange={handleInputChange}
                         placeholder={isFr ? "Ex: Lubumbashi, RDC" : "e.g. Lubumbashi, DRC"}
                         className="rounded-none bg-background/80"
+                        required
                       />
                     </div>
                   </div>
@@ -428,18 +436,18 @@ function ApplyFormContent() {
                 <div className="space-y-5 animate-in fade-in-50 duration-200">
                   <div className="space-y-1">
                     <h3 className="text-lg font-semibold text-foreground">
-                      {isFr ? "2. Poste visé & Curriculum Vitae (CV)" : "2. Targeted Role & Resume (CV)"}
+                      {isFr ? "2. Postule pour" : "2. Apply for"}
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       {isFr
-                        ? "Sélectionnez votre poste et joignez votre CV (PDF, Word) ou partagez un lien."
-                        : "Select your role and attach your CV (PDF, Word) or share a link."}
+                        ? "Qui êtes-vous, à quoi êtes-vous bon ?"
+                        : "Who are you, what are you good at?"}
                     </p>
                   </div>
 
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="jobId" className="text-xs font-mono">
+                      <Label htmlFor="jobId" className="text-xs ">
                         {isFr ? "Poste sollicité *" : "Position applied for *"}
                       </Label>
                       <select
@@ -463,7 +471,7 @@ function ApplyFormContent() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="experienceLevel" className="text-xs font-mono">
+                      <Label htmlFor="experienceLevel" className="text-xs ">
                         {isFr ? "Niveau d'expérience globale" : "Experience Level"}
                       </Label>
                       <select
@@ -485,8 +493,8 @@ function ApplyFormContent() {
 
                     {/* CHAMP D'UPLOAD DU FICHIER CV */}
                     <div className="space-y-2 pt-1">
-                      <Label className="text-xs font-mono flex items-center justify-between">
-                        <span>{isFr ? "Votre CV (Fichier PDF ou Word)" : "Your Resume / CV (PDF or Word)"}</span>
+                      <Label className="text-xs  flex items-center justify-between">
+                        <span>{isFr ? "Votre CV" : "Your Resume / CV (PDF or Word)"}</span>
                         <span className="text-[11px] text-muted-foreground">Max 5 Mo</span>
                       </Label>
 
@@ -505,7 +513,7 @@ function ApplyFormContent() {
                             <Icon icon="lucide:file-text" className="size-5 text-amber-500 shrink-0" />
                             <div className="truncate">
                               <p className="text-xs font-medium text-foreground truncate">{cvFile.name}</p>
-                              <p className="text-[11px] text-muted-foreground font-mono">
+                              <p className="text-[11px] text-muted-foreground ">
                                 {Math.round(cvFile.size / 1024)} Ko • {isFr ? "Prêt à l'envoi" : "Ready"}
                               </p>
                             </div>
@@ -531,9 +539,9 @@ function ApplyFormContent() {
                             className="size-8 text-muted-foreground group-hover:text-amber-500 mx-auto mb-2 transition-colors"
                           />
                           <p className="text-xs font-medium text-foreground">
-                            {isFr ? "Cliquez pour sélectionner votre CV" : "Click to select your CV"}
+                            {isFr ? "Cliquez pour choisir un fichier" : "Click to select file"}
                           </p>
-                          <p className="text-[11px] text-muted-foreground mt-1 font-mono">
+                          <p className="text-[11px] text-muted-foreground mt-1 ">
                             {isFr ? "Formats acceptés : PDF, DOC, DOCX" : "Accepted formats: PDF, DOC, DOCX"}
                           </p>
                         </div>
@@ -542,7 +550,7 @@ function ApplyFormContent() {
 
                     {/* LIEN OPTIONNEL PORTFOLIO / LINKEDIN */}
                     <div className="space-y-2 pt-2">
-                      <Label htmlFor="portfolioOrResumeUrl" className="text-xs font-mono">
+                      <Label htmlFor="portfolioOrResumeUrl" className="text-xs ">
                         {isFr
                           ? "Lien Portfolio / LinkedIn / GitHub (Optionnel)"
                           : "Portfolio / LinkedIn / GitHub link (Optional)"}
@@ -565,17 +573,17 @@ function ApplyFormContent() {
                 <div className="space-y-5 animate-in fade-in-50 duration-200">
                   <div className="space-y-1">
                     <h3 className="text-lg font-semibold text-foreground">
-                      {isFr ? "3. Votre motivation" : "3. Your Motivation"}
+                      {isFr ? "Récapitulatif" : "Overview"}
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       {isFr
-                        ? "Partagez en quelques lignes pourquoi vous souhaitez rejoindre l'aventure Safaridew."
-                        : "Tell us in a few words why you'd like to join Safaridew."}
+                        ? "Pourquoi vous ? Ajoutez une note en bas."
+                        : "Why you? Add a note below."}
                     </p>
                   </div>
 
                   {/* Récapitulatif rapide */}
-                  <div className="p-3.5 bg-muted/30 border border-border/60 text-xs font-mono space-y-1.5">
+                  <div className="p-3.5 bg-muted/30 border border-border/60 text-xs  space-y-1.5">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">{isFr ? "Candidat :" : "Candidate:"}</span>
                       <span className="font-semibold">{formData.fullName}</span>
@@ -599,7 +607,7 @@ function ApplyFormContent() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="message" className="text-xs font-mono">
+                    <Label htmlFor="message" className="text-xs ">
                       {isFr ? "Message & Présentation *" : "Presentation & Motivation *"}
                     </Label>
                     <Textarea
@@ -616,11 +624,11 @@ function ApplyFormContent() {
                       className="rounded-none bg-background/80 leading-relaxed "
                       required
                       minLength={150}
-                      maxLength={500}
+                      maxLength={2500}
                     />
 
                     <div className="text-right">
-                      <span className="text-sm text-gray-500 dark:text-gray-400">{formData.message.length}/5000</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400">{formData.message.length}/2500</span>
                     </div>
 
                   </div>
@@ -635,9 +643,9 @@ function ApplyFormContent() {
                     variant="outline"
                     onClick={handlePrev}
                     disabled={isSubmitting}
-                    className="rounded-none font-mono text-xs gap-2"
+                    className=" gap-2"
                   >
-                    <Icon icon="lucide:arrow-left" className="size-3.5" />
+                    <Icon icon="bytesize:arrow-left" className="size-3.5" />
                     <span>{isFr ? "Précédent" : "Previous"}</span>
                   </Button>
                 ) : (
@@ -648,16 +656,17 @@ function ApplyFormContent() {
                   <Button
                     type="button"
                     onClick={handleNext}
-                    className="rounded-none font-mono text-xs gap-2 bg-foreground text-background hover:bg-amber-500 hover:text-black transition-colors"
+                    className="rounded-none  text-xs gap-2 bg-foreground text-background hover:text-black transition-colors"
                   >
                     <span>{isFr ? "Continuer" : "Next step"}</span>
-                    <Icon icon="lucide:arrow-right" className="size-3.5" />
+                    <Icon icon="bytesize:arrow-right" className="size-3.5" />
                   </Button>
                 ) : (
                   <Button
                     type="submit"
+                    size="lg"
                     disabled={isSubmitting}
-                    className="rounded-none font-mono text-xs gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold transition-colors"
+                    className=""
                   >
                     {isSubmitting ? (
                       <>
@@ -689,7 +698,7 @@ export default function ApplyPage() {
       <section className="relative pt-32 sm:pt-40 pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
         <Suspense
           fallback={
-            <div className="py-20 text-center text-xs font-mono text-muted-foreground flex items-center justify-center gap-2">
+            <div className="py-20 text-center text-xs  text-muted-foreground flex items-center justify-center gap-2">
               <Icon icon="lucide:loader-2" className="size-4 animate-spin text-amber-500" />
               <span>Chargement du formulaire...</span>
             </div>
