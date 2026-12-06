@@ -177,7 +177,7 @@ export async function submitRecruitmentApplication(
       <strong>Ville / Pays :</strong> ${cleanCity}<br>
       ${cvFile ? `<strong>CV joint :</strong> ${cvFile.name} (${Math.round(cvFile.size / 1024)} Ko)<br>` : ""}
       ${cleanLinks ? `<strong>Portfolio / Liens :</strong> <a href="${cleanLinks}" style="color: #f59e0b;">${cleanLinks}</a><br>` : ""}
-      <strong>Message / Motivation :</strong><br>${cleanMessage.replace(/\n/g, "<br>")}
+      <strong>Note :</strong><br>${cleanMessage.replace(/\n/g, "<br>")}
     </div>
 
     <p>Merci pour votre intérêt envers Safaridew.</p>
@@ -219,7 +219,7 @@ export async function submitRecruitmentApplication(
       <strong>Location:</strong> ${cleanCity}<br>
       ${cvFile ? `<strong>Attached CV:</strong> ${cvFile.name} (${Math.round(cvFile.size / 1024)} KB)<br>` : ""}
       ${cleanLinks ? `<strong>Portfolio / Links:</strong> <a href="${cleanLinks}" style="color: #f59e0b;">${cleanLinks}</a><br>` : ""}
-      <strong>Message / Motivation :</strong><br>${cleanMessage.replace(/\n/g, "<br>")}
+      <strong>Note :</strong><br>${cleanMessage.replace(/\n/g, "<br>")}
     </div>
 
     <p>Thank you for your interest in Safaridew.</p>
