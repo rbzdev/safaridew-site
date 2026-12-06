@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitRecruitmentApplication } from "@/app/actions/recruitment";
-import { careers, getCareerById } from "@/data/careers";
+import { careers, getCareerById, isCareerExpired } from "@/data/careers";
 
 interface UploadedCv {
   name: string;
@@ -46,7 +46,7 @@ function ApplyFormContent() {
     fullName: "",
     email: "",
     phone: "",
-    city: "Lubumbashi",
+    city: "",
     jobId: initialJobId,
     jobTitle: "",
     experienceLevel: "1-3 ans",
@@ -78,6 +78,17 @@ function ApplyFormContent() {
       setFormData((prev) => ({ ...prev, jobId: initialJobId }));
     }
   }, [initialJobId]);
+
+  const selectedJob =
+    formData.jobId && formData.jobId !== "spontaneous"
+      ? getCareerById(formData.jobId)
+      : undefined;
+  const isSelectedJobExpired = selectedJob ? isCareerExpired(selectedJob) : false;
+  const selectedJobDeadline = selectedJob
+    ? !isFr && selectedJob.deadlineEn
+      ? selectedJob.deadlineEn
+      : selectedJob.deadline
+    : undefined;
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -136,6 +147,15 @@ function ApplyFormContent() {
 
   // Validation par étape
   const validateStep = (step: number): boolean => {
+    if (isSelectedJobExpired) {
+      setErrorMessage(
+        isFr
+          ? "La date limite de candidature pour cette offre est expirée."
+          : "The application deadline for this role has expired."
+      );
+      return false;
+    }
+
     if (step === 1) {
       if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
         setErrorMessage(
@@ -200,7 +220,7 @@ function ApplyFormContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateStep(3)) return;
+    if (isSelectedJobExpired || !validateStep(3)) return;
 
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -229,9 +249,9 @@ function ApplyFormContent() {
   };
 
   const stepsMeta = [
-    { number: "01", label: isFr ? "Coordonnées" : "Contact info" },
-    { number: "02", label: isFr ? "Poste & CV" : "Role & CV" },
-    { number: "03", label: isFr ? "Motivation" : "Motivation" },
+    { number: "01", label: isFr ? "Présentez vous" : "Let us know you" },
+    { number: "02", label: isFr ? "En plus" : "And more" },
+    { number: "03", label: isFr ? "Finaliser" : "Finalize" },
   ];
 
   const backHref =
@@ -275,8 +295,8 @@ function ApplyFormContent() {
       {/* Écran de Succès */}
       {submitSuccess ? (
         <Card className="border border-emerald-500/30 bg-background/70 dark:bg-zinc-950/70 backdrop-blur-xl p-8 sm:p-12 text-center rounded-none shadow-xl">
-          <div className="mx-auto size-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 mb-6">
-            <Icon icon="lucide:check-circle" className="size-8" />
+          <div className="mx-auto  flex items-center justify-center text-green-500 dark:text-emerald-400 mb-6">
+            <Icon icon="andrsrxn:check-circle" className="size-20" />
           </div>
 
           <h2 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight mb-3">
@@ -285,8 +305,8 @@ function ApplyFormContent() {
 
           <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto mb-6">
             {isFr
-              ? `Merci ${formData.fullName} pour votre candidature pour le poste de "${formData.jobTitle}". Un accusé de réception a été envoyé à l'adresse ${formData.email}. Si votre profil est retenu, nous vous contacterons par email ou WhatsApp (${formData.phone}).`
-              : `Thank you ${formData.fullName} for applying for "${formData.jobTitle}". A confirmation email has been dispatched to ${formData.email}. If selected, we will contact you via email or WhatsApp (${formData.phone}).`}
+              ? `Merci ${formData.fullName} pour votre intérêt pour Safaridew. Un accusé de réception a été envoyé à l'adresse ${formData.email}.`
+              : `Thank you ${formData.fullName} for your interest in Safaridew. A confirmation email has been dispatched to ${formData.email}.`}
           </p>
 
           {cvFile && (
@@ -299,7 +319,7 @@ function ApplyFormContent() {
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/career">
               <Button className="rounded-none  text-xs gap-2">
-                <Icon icon="lucide:briefcase" className="size-3.5" />
+                <Icon icon="andrsrxn:chair-gaming" className="size-5" />
                 <span>{isFr ? "Voir les autres offres" : "Browse other roles"}</span>
               </Button>
             </Link>
@@ -346,6 +366,55 @@ function ApplyFormContent() {
 
           <form onSubmit={handleSubmit}>
             <CardContent className="p-6 sm:p-8 space-y-6">
+              {/* Alerte offre expirée */}
+              {isSelectedJobExpired && (
+                <div className="p-4 border border-destructive/40 bg-destructive/10 text-destructive space-y-3">
+                  <div className="flex items-start gap-2.5 text-xs leading-relaxed">
+                    <Icon icon="lucide:clock-alert" className="size-4 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">
+                        {isFr
+                          ? `Offre expirée${selectedJobDeadline ? ` (date limite : ${selectedJobDeadline})` : ""}`
+                          : `Offer expired${selectedJobDeadline ? ` (deadline: ${selectedJobDeadline})` : ""}`}
+                      </p>
+                      <p className="text-destructive/90">
+                        {isFr
+                          ? "Les candidatures pour ce poste sont désormais closes. Vous ne pouvez plus postuler à cette offre, mais vous pouvez choisir un autre poste actif ou soumettre une candidature spontanée."
+                          : "Applications for this role are now closed. You can no longer apply for this offer, though you may select another active position or submit a spontaneous application."}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 pl-6">
+                    {currentStep !== 2 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setCurrentStep(2);
+                          setErrorMessage(null);
+                        }}
+                        className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
+                      >
+                        {isFr ? "Choisir un autre poste" : "Choose another role"}
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setFormData((prev) => ({ ...prev, jobId: "spontaneous" }));
+                        setErrorMessage(null);
+                      }}
+                      className="h-7 text-xs border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
+                    >
+                      {isFr ? "Passer en candidature spontanée" : "Switch to spontaneous application"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {/* Message d'erreur */}
               {errorMessage && (
                 <div className="p-3.5 text-xs  bg-destructive/10 border border-destructive/30 text-destructive flex items-center gap-2">
@@ -394,7 +463,7 @@ function ApplyFormContent() {
                         type="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder="votrenom@email.com"
+                        placeholder="exemple@email.com"
                         required
                       />
                     </div>
@@ -457,11 +526,15 @@ function ApplyFormContent() {
                         onChange={handleInputChange}
                         className="w-full h-10 px-3 py-2 bg-background/80 border border-border/80 text-foreground text-sm rounded-none focus:outline-none focus:ring-1 focus:ring-amber-500"
                       >
-                        {jobs.map((j) => (
-                          <option key={j.id} value={j.id}>
-                            {!isFr && j.titleEn ? j.titleEn : j.title} ({j.department})
-                          </option>
-                        ))}
+                        {jobs.map((j) => {
+                          const expired = isCareerExpired(j);
+                          return (
+                            <option key={j.id} value={j.id} disabled={expired}>
+                              {!isFr && j.titleEn ? j.titleEn : j.title} ({j.department})
+                              {expired ? ` — ${isFr ? "Expirée" : "Expired"}` : ""}
+                            </option>
+                          );
+                        })}
                         <option value="spontaneous">
                           {isFr
                             ? "— Autre rôle / Candidature spontanée —"
@@ -656,7 +729,8 @@ function ApplyFormContent() {
                   <Button
                     type="button"
                     onClick={handleNext}
-                    className="rounded-none  text-xs gap-2 bg-foreground text-background hover:text-black transition-colors"
+                    disabled={isSelectedJobExpired}
+                    className="rounded-none text-xs gap-2 bg-foreground text-background hover:text-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span>{isFr ? "Continuer" : "Next step"}</span>
                     <Icon icon="bytesize:arrow-right" className="size-3.5" />
@@ -665,8 +739,8 @@ function ApplyFormContent() {
                   <Button
                     type="submit"
                     size="lg"
-                    disabled={isSubmitting}
-                    className=""
+                    disabled={isSubmitting || isSelectedJobExpired}
+                    className="disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>

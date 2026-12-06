@@ -1,6 +1,7 @@
 "use server";
 
 import { Resend } from "resend";
+import { getCareerById, isCareerExpired } from "@/data/careers";
 
 export interface RecruitmentFormData {
   fullName: string;
@@ -45,6 +46,20 @@ export async function submitRecruitmentApplication(
   } = data;
 
   const isFr = locale === "fr";
+
+  // Vérification de la date limite si une offre spécifique est visée
+  if (jobId && jobId !== "spontaneous") {
+    const offer = getCareerById(jobId);
+    if (offer && isCareerExpired(offer)) {
+      return {
+        success: false,
+        message: isFr
+          ? "La date limite de candidature pour cette offre est expirée."
+          : "The application deadline for this role has expired.",
+        error: "OFFER_EXPIRED",
+      };
+    }
+  }
 
   // Validation
   if (!fullName || fullName.trim().length < 2) {
@@ -113,10 +128,9 @@ export async function submitRecruitmentApplication(
   }
 
   const resend = new Resend(apiKey);
-  const fromEmail =
-    process.env.RESEND_FROM_EMAIL || "Safaridew Recruitment <onboarding@resend.dev>";
-  const notificationTo =
-    process.env.CAREERS_TO_EMAIL || process.env.CONTACT_TO_EMAIL || "hr@safaridew.com";
+  const recruitmentEmail = "hr@safaridew.com";
+  const fromEmail = `Safaridew HR <${recruitmentEmail}>`;
+  const notificationTo = process.env.CAREERS_TO_EMAIL || recruitmentEmail;
 
   // Préparation de la pièce jointe (CV) si fourni
   const attachments =
@@ -143,7 +157,7 @@ export async function submitRecruitmentApplication(
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #09090b; color: #f4f4f5; margin: 0; padding: 24px; }
     .container { max-width: 600px; margin: 0 auto; background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 32px; }
-    .logo { color: #f59e0b; font-size: 20px; font-weight: 700; letter-spacing: 1px; margin-bottom: 24px; }
+    .logo { height: 100px; width: auto; }
     h1 { font-size: 19px; font-weight: 600; color: #fafafa; margin-top: 0; }
     p { color: #d4d4d8; font-size: 14px; line-height: 1.6; }
     .card-box { background: #27272a; border-left: 3px solid #f59e0b; padding: 14px 18px; margin: 18px 0; color: #e4e4e7; font-size: 13px; line-height: 1.6; }
@@ -152,7 +166,7 @@ export async function submitRecruitmentApplication(
 </head>
 <body>
   <div class="container">
-    <div class="logo">SAFARIDEW // TALENT</div>
+    <img src="https://safaridew.com/og-image.png" alt="Safaridew" class="logo">
     <h1>Bonjour ${cleanName},</h1>
     <p>Nous vous confirmons la bonne réception de votre candidature pour le poste de <strong>${cleanJobTitle}</strong> chez Safaridew.</p>
     <p>Notre équipe de recrutement examine attentivement chaque profil. Si vos compétences correspondent à nos attentes et aux défis actuels de la startup, nous vous contacterons par email ou WhatsApp pour un premier entretien.</p>
@@ -166,12 +180,12 @@ export async function submitRecruitmentApplication(
       <strong>Message / Motivation :</strong><br>${cleanMessage.replace(/\n/g, "<br>")}
     </div>
 
-    <p>Merci pour votre intérêt envers Safaridew et notre mission de transformation numérique en Afrique.</p>
+    <p>Merci pour votre intérêt envers Safaridew.</p>
 
     <div class="footer">
-      <p><strong>Équipe Recrutement & Talents — Safaridew</strong><br>
-      Numéro 17, Avenue Kilela Balanda — Lubumbashi, République démocratique du Congo<br>
-      Email : <a href="mailto:careers@safaridew.com" style="color: #f59e0b; text-decoration: none;">careers@safaridew.com</a> | <a href="https://safaridew.com" style="color: #f59e0b; text-decoration: none;">safaridew.com</a></p>
+      <p><strong>RH — Safaridew</strong><br>
+      
+     <a href="https://safaridew.com" style="color: #f59e0b; text-decoration: none;">safaridew.com</a></p>
     </div>
   </div>
 </body>
@@ -194,7 +208,7 @@ export async function submitRecruitmentApplication(
 </head>
 <body>
   <div class="container">
-    <div class="logo">SAFARIDEW // TALENT</div>
+  <img src="https://safaridew.com/og-image.png" alt="Safaridew" class="logo">
     <h1>Hello ${cleanName},</h1>
     <p>We confirm that we have received your application for the <strong>${cleanJobTitle}</strong> position at Safaridew.</p>
     <p>Our hiring team reviews every profile with care. If your background aligns with our mission and needs, we will reach out via email or WhatsApp to schedule an interview.</p>
@@ -211,9 +225,8 @@ export async function submitRecruitmentApplication(
     <p>Thank you for your interest in Safaridew.</p>
 
     <div class="footer">
-      <p><strong>Recruitment Team — Safaridew</strong><br>
-      17, Kilela Balanda Avenue — Lubumbashi, Democratic Republic of the Congo<br>
-      Email: <a href="mailto:careers@safaridew.com" style="color: #f59e0b; text-decoration: none;">careers@safaridew.com</a> | <a href="https://safaridew.com" style="color: #f59e0b; text-decoration: none;">safaridew.com</a></p>
+      <p><strong>HR Team — Safaridew</strong><br>
+      <a href="https://safaridew.com" style="color: #f59e0b; text-decoration: none;">safaridew.com</a></p>
     </div>
   </div>
 </body>
@@ -313,6 +326,7 @@ export async function submitRecruitmentApplication(
       await resend.emails.send({
         from: fromEmail,
         to: [cleanEmail],
+        replyTo: notificationTo,
         subject: receiptSubject,
         html: receiptHtml,
       });
@@ -334,8 +348,8 @@ export async function submitRecruitmentApplication(
     return {
       success: false,
       message: isFr
-        ? "Erreur lors de l'envoi de votre candidature. Veuillez réessayer ou nous écrire à careers@safaridew.com."
-        : "Error submitting application. Please retry or contact us at careers@safaridew.com.",
+        ? "Erreur lors de l'envoi de votre candidature. Veuillez réessayer ou nous écrire à hr@safaridew.com."
+        : "Error submitting application. Please retry or contact us at hr@safaridew.com.",
       error: error?.message || "RESEND_FAILED",
     };
   }
